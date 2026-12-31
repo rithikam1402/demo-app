@@ -15,6 +15,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   ThemeMode _themeMode = ThemeMode.system;
   bool _soundEnabled = true;
   bool _dailyReminder = false;
+  TimeOfDay _reminderTime = const TimeOfDay(hour: 20, minute: 0);
 
   @override
   void initState() {
@@ -29,7 +30,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _themeMode = loaded.themeMode;
       _soundEnabled = loaded.soundEnabled;
       _dailyReminder = loaded.dailyReminder;
+      _reminderTime = loaded.reminderTime;
     });
+  }
+
+  Future<void> _pickReminderTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _reminderTime,
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _reminderTime = picked);
+    await _settings.setReminderTime(picked);
   }
 
   Future<void> _confirmResetProgress() async {
@@ -114,15 +126,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             const SizedBox(height: AppSpacing.sm),
             Card(
-              child: SwitchListTile(
-                secondary: const Icon(Icons.notifications_none_rounded),
-                title: const Text('Daily Mindful Reminder'),
-                subtitle: const Text('Gentle daily nudge to unwind'),
-                value: _dailyReminder,
-                onChanged: (value) {
-                  setState(() => _dailyReminder = value);
-                  _settings.setDailyReminder(value);
-                },
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    secondary: const Icon(Icons.notifications_none_rounded),
+                    title: const Text('Daily Mindful Reminder'),
+                    subtitle: const Text(
+                      'Local on-device reminder to take a calming break',
+                    ),
+                    value: _dailyReminder,
+                    onChanged: (value) {
+                      setState(() => _dailyReminder = value);
+                      _settings.setDailyReminder(value);
+                    },
+                  ),
+                  if (_dailyReminder)
+                    ListTile(
+                      leading: const SizedBox(width: 24),
+                      title: const Text('Reminder Time'),
+                      trailing: TextButton(
+                        onPressed: _pickReminderTime,
+                        child: Text(_reminderTime.format(context)),
+                      ),
+                    ),
+                ],
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
