@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/colouring_page.dart';
 import '../theme/app_theme.dart';
 import '../widgets/colouring_page_card.dart';
+import 'colouring_editor_screen.dart';
 
 class ColouringScreen extends StatelessWidget {
   const ColouringScreen({super.key});
@@ -29,8 +30,11 @@ class ColouringScreen extends StatelessWidget {
                 return ColouringPageCard(
                   page: page,
                   onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Selected ${page.title}')),
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => ColouringEditorScreen(page: page),
+                      ),
                     );
                   },
                 );
