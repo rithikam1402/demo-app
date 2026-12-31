@@ -54,4 +54,9 @@ class ArtworkStorageService {
     artworks.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     return artworks;
   }
+
+  Future<void> deleteArtwork(String pageId) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('$_keyPrefix$pageId');
+  }
 }
