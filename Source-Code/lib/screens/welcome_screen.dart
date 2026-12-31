@@ -16,49 +16,61 @@ class WelcomeScreen extends StatelessWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            children: [
-              const Spacer(),
-              SizedBox(
-                width: 220,
-                height: 220,
-                child: CustomPaint(
-                  painter: _MandalaPainter(
-                    primary: colorScheme.primary,
-                    secondary: colorScheme.secondary,
-                    tertiary: colorScheme.tertiary,
-                  ),
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: constraints.maxHeight - AppSpacing.lg * 2,
+              ),
+              child: IntrinsicHeight(
+                child: Column(
+                  children: [
+                    const Spacer(),
+                    SizedBox(
+                      width: 220,
+                      height: 220,
+                      child: CustomPaint(
+                        painter: _MandalaPainter(
+                          primary: colorScheme.primary,
+                          secondary: colorScheme.secondary,
+                          tertiary: colorScheme.tertiary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    Text(
+                      'ColourCalm',
+                      style: textTheme.headlineLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      'Colour your stress away',
+                      style: textTheme.titleMedium?.copyWith(
+                        color: colorScheme.onSurface.withValues(alpha: 0.75),
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const Spacer(),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: onGetStarted ??
+                            () => Navigator.pushReplacementNamed(
+                                  context,
+                                  AppRoutes.home,
+                                ),
+                        child: const Text('Get Started'),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.xl),
-              Text(
-                'ColourCalm',
-                style: textTheme.headlineLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: -0.5,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                'Colour your stress away',
-                style: textTheme.titleMedium?.copyWith(
-                  color: colorScheme.onSurface.withValues(alpha: 0.75),
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const Spacer(),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: onGetStarted ??
-                      () => Navigator.pushReplacementNamed(context, AppRoutes.home),
-                  child: const Text('Get Started'),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-            ],
+            ),
           ),
         ),
       ),

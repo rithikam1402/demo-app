@@ -266,8 +266,8 @@ class _ColouringEditorScreenState extends State<ColouringEditorScreen> {
                             onTap: () => setState(() => _selectedColor = color),
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 150),
-                              width: 44,
-                              height: 44,
+                              width: 48,
+                              height: 48,
                               decoration: BoxDecoration(
                                 color: color,
                                 shape: BoxShape.circle,
