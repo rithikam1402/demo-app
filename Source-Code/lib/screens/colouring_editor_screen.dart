@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../models/colour_palette.dart';
 import '../models/colouring_page.dart';
 import '../theme/app_theme.dart';
 import '../widgets/mandala_vector_canvas.dart';
@@ -14,19 +15,11 @@ class ColouringEditorScreen extends StatefulWidget {
 }
 
 class _ColouringEditorScreenState extends State<ColouringEditorScreen> {
-  static const List<Color> _palette = [
-    AppTheme.lavender,
-    AppTheme.sageGreen,
-    AppTheme.blushPink,
-    Color(0xFFF3C68F),
-    Color(0xFF8FB8DE),
-    Color(0xFFE08D79),
-    Color(0xFFB5A9D6),
-    Color(0xFFA3C9A8),
-  ];
-
-  Color _selectedColor = AppTheme.lavender;
+  int _selectedPaletteIndex = 0;
+  Color _selectedColor = soothingPalettes.first.colors.first;
   final Map<String, Color> _regionColors = {};
+
+  ColourPalette get _activePalette => soothingPalettes[_selectedPaletteIndex];
 
   void _onRegionTap(String regionId) {
     setState(() {
@@ -119,9 +112,11 @@ class _ColouringEditorScreenState extends State<ColouringEditorScreen> {
               ),
             ),
             Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.md,
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.sm,
+                AppSpacing.md,
+                AppSpacing.md,
               ),
               decoration: BoxDecoration(
                 color: Theme.of(context).cardTheme.color,
@@ -129,35 +124,77 @@ class _ColouringEditorScreenState extends State<ColouringEditorScreen> {
                   top: Radius.circular(24),
                 ),
               ),
-              child: SizedBox(
-                height: 48,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: _palette.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
-                  itemBuilder: (context, index) {
-                    final color = _palette[index];
-                    final isSelected = color == _selectedColor;
-                    return GestureDetector(
-                      onTap: () => setState(() => _selectedColor = color),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 150),
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: color,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: isSelected
-                                ? Theme.of(context).colorScheme.onSurface
-                                : Colors.transparent,
-                            width: 3,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    height: 40,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: soothingPalettes.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
+                      itemBuilder: (context, index) {
+                        final palette = soothingPalettes[index];
+                        final isSelected = index == _selectedPaletteIndex;
+                        return ChoiceChip(
+                          label: Text(palette.name),
+                          selected: isSelected,
+                          onSelected: (_) {
+                            setState(() {
+                              _selectedPaletteIndex = index;
+                              _selectedColor = palette.colors.first;
+                            });
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  SizedBox(
+                    height: 48,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: _activePalette.colors.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
+                      itemBuilder: (context, index) {
+                        final color = _activePalette.colors[index];
+                        final isSelected = color == _selectedColor;
+                        return Semantics(
+                          label: '${_activePalette.name} colour ${index + 1}',
+                          selected: isSelected,
+                          button: true,
+                          child: GestureDetector(
+                            onTap: () => setState(() => _selectedColor = color),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 150),
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: color,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: isSelected
+                                      ? Theme.of(context).colorScheme.onSurface
+                                      : Colors.transparent,
+                                  width: 3,
+                                ),
+                              ),
+                              child: isSelected
+                                  ? Icon(
+                                      Icons.check_rounded,
+                                      size: 20,
+                                      color: color.computeLuminance() > 0.5
+                                          ? AppTheme.darkText
+                                          : Colors.white,
+                                    )
+                                  : null,
+                            ),
                           ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
