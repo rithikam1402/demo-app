@@ -22,18 +22,18 @@ class _AppShellState extends State<AppShell> {
     _selectedIndex = widget.initialIndex;
   }
 
-  static const List<Widget> _pages = [
-    HomeScreen(),
-    GalleryScreen(),
-    SettingsScreen(),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final pages = [
+      HomeScreen(onOpenGallery: () => setState(() => _selectedIndex = 1)),
+      const GalleryScreen(),
+      const SettingsScreen(),
+    ];
+
     return Scaffold(
       body: IndexedStack(
         index: _selectedIndex,
-        children: _pages,
+        children: pages,
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
