@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/colour_palette.dart';
 import '../models/colouring_page.dart';
 import '../theme/app_theme.dart';
+import '../utils/colouring_history_controller.dart';
 import '../widgets/mandala_vector_canvas.dart';
 
 class ColouringEditorScreen extends StatefulWidget {
@@ -17,21 +18,47 @@ class ColouringEditorScreen extends StatefulWidget {
 class _ColouringEditorScreenState extends State<ColouringEditorScreen> {
   int _selectedPaletteIndex = 0;
   Color _selectedColor = soothingPalettes.first.colors.first;
-  final Map<String, Color> _regionColors = {};
+  final ColouringHistoryController _history = ColouringHistoryController();
 
   ColourPalette get _activePalette => soothingPalettes[_selectedPaletteIndex];
 
   void _onRegionTap(String regionId) {
     setState(() {
-      _regionColors[regionId] = _selectedColor;
+      _history.applyColor(regionId, _selectedColor);
     });
   }
 
-  void _resetCanvas() {
-    setState(() {
-      _regionColors.clear();
-    });
-    _showActionMessage('Canvas reset');
+  void _undo() {
+    setState(_history.undo);
+  }
+
+  void _redo() {
+    setState(_history.redo);
+  }
+
+  Future<void> _confirmReset() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Reset artwork?'),
+        content: const Text('This will clear all colours on this page.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Reset'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && mounted) {
+      setState(_history.reset);
+      _showActionMessage('Canvas reset');
+    }
   }
 
   void _showActionMessage(String message) {
@@ -50,17 +77,17 @@ class _ColouringEditorScreenState extends State<ColouringEditorScreen> {
         actions: [
           IconButton(
             tooltip: 'Undo',
-            onPressed: () => _showActionMessage('Undo'),
+            onPressed: _history.canUndo ? _undo : null,
             icon: const Icon(Icons.undo_rounded),
           ),
           IconButton(
             tooltip: 'Redo',
-            onPressed: () => _showActionMessage('Redo'),
+            onPressed: _history.canRedo ? _redo : null,
             icon: const Icon(Icons.redo_rounded),
           ),
           IconButton(
             tooltip: 'Reset',
-            onPressed: _resetCanvas,
+            onPressed: _history.canReset ? _confirmReset : null,
             icon: const Icon(Icons.refresh_rounded),
           ),
           IconButton(
@@ -105,7 +132,7 @@ class _ColouringEditorScreenState extends State<ColouringEditorScreen> {
                   padding: const EdgeInsets.all(AppSpacing.md),
                   child: MandalaVectorCanvas(
                     page: widget.page,
-                    regionColors: Map<String, Color>.unmodifiable(_regionColors),
+                    regionColors: _history.currentColors,
                     onRegionTap: _onRegionTap,
                   ),
                 ),
