@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../models/colour_palette.dart';
 import '../models/colouring_page.dart';
+import '../models/saved_artwork.dart';
+import '../services/artwork_storage_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/colouring_history_controller.dart';
 import '../widgets/mandala_vector_canvas.dart';
@@ -19,6 +21,33 @@ class _ColouringEditorScreenState extends State<ColouringEditorScreen> {
   int _selectedPaletteIndex = 0;
   Color _selectedColor = soothingPalettes.first.colors.first;
   final ColouringHistoryController _history = ColouringHistoryController();
+  final ArtworkStorageService _storage = ArtworkStorageService();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedArtwork();
+  }
+
+  Future<void> _loadSavedArtwork() async {
+    final saved = await _storage.loadArtwork(widget.page.id);
+    if (!mounted || saved == null) return;
+    setState(() {
+      _history.loadInitial(saved.regionColors);
+    });
+  }
+
+  Future<void> _saveArtwork() async {
+    final artwork = SavedArtwork(
+      pageId: widget.page.id,
+      regionColors: _history.currentColors,
+      updatedAt: DateTime.now(),
+      isCompleted: _history.currentColors.isNotEmpty,
+    );
+    await _storage.saveArtwork(artwork);
+    if (!mounted) return;
+    _showActionMessage('Saved to Weekly Gallery');
+  }
 
   ColourPalette get _activePalette => soothingPalettes[_selectedPaletteIndex];
 
@@ -92,7 +121,7 @@ class _ColouringEditorScreenState extends State<ColouringEditorScreen> {
           ),
           IconButton(
             tooltip: 'Save',
-            onPressed: () => _showActionMessage('Saved to Weekly Gallery'),
+            onPressed: _saveArtwork,
             icon: const Icon(Icons.check_rounded),
           ),
         ],

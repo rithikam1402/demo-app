@@ -10,6 +10,12 @@ class ColouringHistoryController {
   bool get canRedo => _redoStack.isNotEmpty;
   bool get canReset => _currentColors.isNotEmpty;
 
+  void loadInitial(Map<String, Color> initialColors) {
+    _currentColors = Map<String, Color>.from(initialColors);
+    _undoStack.clear();
+    _redoStack.clear();
+  }
+
   void applyColor(String regionId, Color color) {
     _undoStack.add(Map<String, Color>.from(_currentColors));
     _currentColors = Map<String, Color>.from(_currentColors)..[regionId] = color;
