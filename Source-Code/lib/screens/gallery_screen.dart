@@ -6,6 +6,7 @@ import '../services/artwork_storage_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/mandala_vector_canvas.dart';
 import 'colouring_editor_screen.dart';
+import 'weekly_showcase_screen.dart';
 
 enum _GalleryFilter { all, inProgress, completed }
 
@@ -110,7 +111,23 @@ class _GalleryScreenState extends State<GalleryScreen> {
     final items = _filteredArtworks;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Weekly Gallery')),
+      appBar: AppBar(
+        title: const Text('Weekly Gallery'),
+        actions: [
+          IconButton(
+            tooltip: 'Weekly Showcase',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => const WeeklyShowcaseScreen(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.auto_awesome_outlined),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Column(
           children: [
