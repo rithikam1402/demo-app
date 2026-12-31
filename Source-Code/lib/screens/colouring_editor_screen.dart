@@ -26,6 +26,20 @@ class _ColouringEditorScreenState extends State<ColouringEditorScreen> {
   ];
 
   Color _selectedColor = AppTheme.lavender;
+  final Map<String, Color> _regionColors = {};
+
+  void _onRegionTap(String regionId) {
+    setState(() {
+      _regionColors[regionId] = _selectedColor;
+    });
+  }
+
+  void _resetCanvas() {
+    setState(() {
+      _regionColors.clear();
+    });
+    _showActionMessage('Canvas reset');
+  }
 
   void _showActionMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -53,7 +67,7 @@ class _ColouringEditorScreenState extends State<ColouringEditorScreen> {
           ),
           IconButton(
             tooltip: 'Reset',
-            onPressed: () => _showActionMessage('Canvas reset'),
+            onPressed: _resetCanvas,
             icon: const Icon(Icons.refresh_rounded),
           ),
           IconButton(
@@ -96,7 +110,11 @@ class _ColouringEditorScreenState extends State<ColouringEditorScreen> {
               child: Center(
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.md),
-                  child: MandalaVectorCanvas(page: widget.page),
+                  child: MandalaVectorCanvas(
+                    page: widget.page,
+                    regionColors: Map<String, Color>.unmodifiable(_regionColors),
+                    onRegionTap: _onRegionTap,
+                  ),
                 ),
               ),
             ),
