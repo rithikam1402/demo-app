@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/colouring_page.dart';
 import '../models/saved_artwork.dart';
 import '../services/artwork_storage_service.dart';
+import '../services/share_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/mandala_vector_canvas.dart';
 
@@ -15,6 +16,7 @@ class WeeklyShowcaseScreen extends StatefulWidget {
 
 class _WeeklyShowcaseScreenState extends State<WeeklyShowcaseScreen> {
   final ArtworkStorageService _storage = ArtworkStorageService();
+  final ShareService _shareService = ShareService();
   Map<String, List<SavedArtwork>> _groupedByWeek = {};
   final Set<String> _featuredIds = {};
   bool _loading = true;
@@ -146,6 +148,21 @@ class _WeeklyShowcaseScreenState extends State<WeeklyShowcaseScreen> {
       appBar: AppBar(
         title: const Text('Weekly Showcase'),
         actions: [
+          IconButton(
+            tooltip: 'Share Weekly Collection',
+            onPressed: _groupedByWeek.isEmpty
+                ? null
+                : () async {
+                    final msg = await _shareService.shareWeeklyCollection(
+                      featuredCount: _featuredIds.length,
+                    );
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(msg)),
+                    );
+                  },
+            icon: const Icon(Icons.share_outlined),
+          ),
           TextButton.icon(
             onPressed: _groupedByWeek.isEmpty ? null : _previewCollection,
             icon: const Icon(Icons.visibility_outlined),

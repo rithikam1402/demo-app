@@ -6,6 +6,7 @@ import '../models/saved_artwork.dart';
 import '../services/artwork_export_service.dart';
 import '../services/artwork_storage_service.dart';
 import '../services/mindful_session_service.dart';
+import '../services/share_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/colouring_history_controller.dart';
 import '../widgets/mandala_vector_canvas.dart';
@@ -26,6 +27,7 @@ class _ColouringEditorScreenState extends State<ColouringEditorScreen> {
   final ArtworkStorageService _storage = ArtworkStorageService();
   final ArtworkExportService _exportService = ArtworkExportService();
   final MindfulSessionService _sessionService = MindfulSessionService();
+  final ShareService _shareService = ShareService();
   final GlobalKey _canvasKey = GlobalKey();
 
   @override
@@ -70,6 +72,15 @@ class _ColouringEditorScreenState extends State<ColouringEditorScreen> {
 
   void _redo() {
     setState(_history.redo);
+  }
+
+  Future<void> _shareArtwork() async {
+    final msg = await _shareService.shareArtwork(
+      canvasKey: _canvasKey,
+      title: widget.page.title,
+    );
+    if (!mounted) return;
+    _showActionMessage(msg);
   }
 
   Future<void> _saveArtwork() async {
@@ -137,6 +148,11 @@ class _ColouringEditorScreenState extends State<ColouringEditorScreen> {
             tooltip: 'Reset',
             onPressed: _history.canReset ? _confirmReset : null,
             icon: const Icon(Icons.refresh_rounded),
+          ),
+          IconButton(
+            tooltip: 'Share Artwork',
+            onPressed: _shareArtwork,
+            icon: const Icon(Icons.share_outlined),
           ),
           IconButton(
             tooltip: 'Export PNG',
