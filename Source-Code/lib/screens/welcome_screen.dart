@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
+import '../routes/app_routes.dart';
 import '../theme/app_theme.dart';
 
 class WelcomeScreen extends StatelessWidget {
@@ -51,7 +52,8 @@ class WelcomeScreen extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: onGetStarted ?? () {},
+                  onPressed: onGetStarted ??
+                      () => Navigator.pushReplacementNamed(context, AppRoutes.home),
                   child: const Text('Get Started'),
                 ),
               ),
