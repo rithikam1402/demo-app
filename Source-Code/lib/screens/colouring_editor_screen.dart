@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/colour_palette.dart';
 import '../models/colouring_page.dart';
 import '../models/saved_artwork.dart';
+import '../services/artwork_export_service.dart';
 import '../services/artwork_storage_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/colouring_history_controller.dart';
@@ -22,6 +23,8 @@ class _ColouringEditorScreenState extends State<ColouringEditorScreen> {
   Color _selectedColor = soothingPalettes.first.colors.first;
   final ColouringHistoryController _history = ColouringHistoryController();
   final ArtworkStorageService _storage = ArtworkStorageService();
+  final ArtworkExportService _exportService = ArtworkExportService();
+  final GlobalKey _canvasKey = GlobalKey();
 
   @override
   void initState() {
@@ -37,16 +40,11 @@ class _ColouringEditorScreenState extends State<ColouringEditorScreen> {
     });
   }
 
-  Future<void> _saveArtwork() async {
-    final artwork = SavedArtwork(
-      pageId: widget.page.id,
-      regionColors: _history.currentColors,
-      updatedAt: DateTime.now(),
-      isCompleted: _history.currentColors.isNotEmpty,
-    );
-    await _storage.saveArtwork(artwork);
+  Future<void> _exportPng() async {
+    await _saveArtwork();
+    final result = await _exportService.exportCanvasToPng(_canvasKey);
     if (!mounted) return;
-    _showActionMessage('Saved to Weekly Gallery');
+    _showActionMessage(result.message);
   }
 
   ColourPalette get _activePalette => soothingPalettes[_selectedPaletteIndex];
@@ -63,6 +61,18 @@ class _ColouringEditorScreenState extends State<ColouringEditorScreen> {
 
   void _redo() {
     setState(_history.redo);
+  }
+
+  Future<void> _saveArtwork() async {
+    final artwork = SavedArtwork(
+      pageId: widget.page.id,
+      regionColors: _history.currentColors,
+      updatedAt: DateTime.now(),
+      isCompleted: _history.currentColors.isNotEmpty,
+    );
+    await _storage.saveArtwork(artwork);
+    if (!mounted) return;
+    _showActionMessage('Saved to Weekly Gallery');
   }
 
   Future<void> _confirmReset() async {
@@ -120,6 +130,11 @@ class _ColouringEditorScreenState extends State<ColouringEditorScreen> {
             icon: const Icon(Icons.refresh_rounded),
           ),
           IconButton(
+            tooltip: 'Export PNG',
+            onPressed: _exportPng,
+            icon: const Icon(Icons.download_rounded),
+          ),
+          IconButton(
             tooltip: 'Save',
             onPressed: _saveArtwork,
             icon: const Icon(Icons.check_rounded),
@@ -159,10 +174,13 @@ class _ColouringEditorScreenState extends State<ColouringEditorScreen> {
               child: Center(
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.md),
-                  child: MandalaVectorCanvas(
-                    page: widget.page,
-                    regionColors: _history.currentColors,
-                    onRegionTap: _onRegionTap,
+                  child: RepaintBoundary(
+                    key: _canvasKey,
+                    child: MandalaVectorCanvas(
+                      page: widget.page,
+                      regionColors: _history.currentColors,
+                      onRegionTap: _onRegionTap,
+                    ),
                   ),
                 ),
               ),
