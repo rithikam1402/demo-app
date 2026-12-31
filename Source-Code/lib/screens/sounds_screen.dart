@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/relaxing_sound.dart';
+import '../services/sound_player_service.dart';
 import '../theme/app_theme.dart';
 
 class SoundsScreen extends StatefulWidget {
@@ -11,33 +12,40 @@ class SoundsScreen extends StatefulWidget {
 }
 
 class _SoundsScreenState extends State<SoundsScreen> {
-  String _currentSoundId = 'silence';
-  bool _isPlaying = false;
+  final SoundPlayerService _player = SoundPlayerService();
+
+  @override
+  void initState() {
+    super.initState();
+    _player.addListener(_onPlayerChanged);
+  }
+
+  @override
+  void dispose() {
+    _player.removeListener(_onPlayerChanged);
+    _player.dispose();
+    super.dispose();
+  }
+
+  void _onPlayerChanged() {
+    if (mounted) setState(() {});
+  }
 
   RelaxingSound get _currentSound => relaxingSounds.firstWhere(
-        (s) => s.id == _currentSoundId,
+        (s) => s.id == _player.currentSoundId,
         orElse: () => relaxingSounds.last,
       );
 
   void _selectSound(RelaxingSound sound) {
-    setState(() {
-      if (sound.id == 'silence') {
-        _currentSoundId = 'silence';
-        _isPlaying = false;
-      } else if (_currentSoundId == sound.id) {
-        _isPlaying = !_isPlaying;
-      } else {
-        _currentSoundId = sound.id;
-        _isPlaying = true;
-      }
-    });
+    _player.selectSound(sound.id);
   }
 
   void _togglePlayPause() {
-    if (_currentSoundId == 'silence') return;
-    setState(() {
-      _isPlaying = !_isPlaying;
-    });
+    if (_player.isPlaying) {
+      _player.pause();
+    } else {
+      _player.resume();
+    }
   }
 
   @override
@@ -69,7 +77,7 @@ class _SoundsScreenState extends State<SoundsScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              _isPlaying
+                              _player.isPlaying
                                   ? 'Playing: ${_currentSound.title}'
                                   : 'Current: ${_currentSound.title}',
                               style: textTheme.titleMedium?.copyWith(
@@ -78,7 +86,7 @@ class _SoundsScreenState extends State<SoundsScreen> {
                             ),
                             const SizedBox(height: AppSpacing.xs),
                             Text(
-                              _currentSound.licenseNote,
+                              _player.statusMessage ?? _currentSound.licenseNote,
                               style: textTheme.bodySmall?.copyWith(
                                 color: colorScheme.onSurface.withValues(alpha: 0.7),
                               ),
@@ -87,12 +95,12 @@ class _SoundsScreenState extends State<SoundsScreen> {
                         ),
                       ),
                       IconButton.filled(
-                        tooltip: _isPlaying ? 'Pause' : 'Play',
-                        onPressed: _currentSoundId == 'silence'
+                        tooltip: _player.isPlaying ? 'Pause' : 'Play',
+                        onPressed: _player.currentSoundId == 'silence'
                             ? null
                             : _togglePlayPause,
                         icon: Icon(
-                          _isPlaying
+                          _player.isPlaying
                               ? Icons.pause_rounded
                               : Icons.play_arrow_rounded,
                         ),
@@ -109,8 +117,8 @@ class _SoundsScreenState extends State<SoundsScreen> {
                 separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
                 itemBuilder: (context, index) {
                   final sound = relaxingSounds[index];
-                  final isSelected = sound.id == _currentSoundId;
-                  final isThisPlaying = isSelected && _isPlaying;
+                  final isSelected = sound.id == _player.currentSoundId;
+                  final isThisPlaying = isSelected && _player.isPlaying;
 
                   return Card(
                     clipBehavior: Clip.antiAlias,
