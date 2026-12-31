@@ -5,6 +5,7 @@ import '../models/colouring_page.dart';
 import '../models/saved_artwork.dart';
 import '../services/artwork_export_service.dart';
 import '../services/artwork_storage_service.dart';
+import '../services/mindful_session_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/colouring_history_controller.dart';
 import '../widgets/mandala_vector_canvas.dart';
@@ -24,12 +25,20 @@ class _ColouringEditorScreenState extends State<ColouringEditorScreen> {
   final ColouringHistoryController _history = ColouringHistoryController();
   final ArtworkStorageService _storage = ArtworkStorageService();
   final ArtworkExportService _exportService = ArtworkExportService();
+  final MindfulSessionService _sessionService = MindfulSessionService();
   final GlobalKey _canvasKey = GlobalKey();
 
   @override
   void initState() {
     super.initState();
+    _sessionService.start();
     _loadSavedArtwork();
+  }
+
+  @override
+  void dispose() {
+    _sessionService.finishSession(widget.page.id);
+    super.dispose();
   }
 
   Future<void> _loadSavedArtwork() async {

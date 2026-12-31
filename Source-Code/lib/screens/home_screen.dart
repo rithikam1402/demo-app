@@ -1,12 +1,39 @@
 import 'package:flutter/material.dart';
 
 import '../routes/app_routes.dart';
+import '../services/mindful_session_service.dart';
 import '../theme/app_theme.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.onOpenGallery});
 
   final VoidCallback? onOpenGallery;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final MindfulSessionService _sessionService = MindfulSessionService();
+  int _todayMinutes = 0;
+  int _allTimeMinutes = 0;
+  int _sessionsCount = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTotals();
+  }
+
+  Future<void> _loadTotals() async {
+    final totals = await _sessionService.getTotals();
+    if (!mounted) return;
+    setState(() {
+      _todayMinutes = totals.todayMinutes;
+      _allTimeMinutes = totals.allTimeMinutes;
+      _sessionsCount = totals.sessionCount;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,8 +73,9 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   _MindfulMinutesCard(
-                    minutesThisWeek: 0,
-                    sessionsThisWeek: 0,
+                    todayMinutes: _todayMinutes,
+                    allTimeMinutes: _allTimeMinutes,
+                    sessionsCount: _sessionsCount,
                   ),
                   const SizedBox(height: AppSpacing.md),
                   if (isWide)
@@ -70,7 +98,7 @@ class HomeScreen extends StatelessWidget {
                             title: 'Weekly Gallery',
                             subtitle: '0 artworks saved this week',
                             accentColor: colorScheme.tertiary,
-                            onTap: onOpenGallery ??
+                            onTap: widget.onOpenGallery ??
                                 () => Navigator.pushNamed(
                                       context,
                                       AppRoutes.gallery,
@@ -94,7 +122,7 @@ class HomeScreen extends StatelessWidget {
                       title: 'Weekly Gallery',
                       subtitle: '0 artworks saved this week',
                       accentColor: colorScheme.tertiary,
-                      onTap: onOpenGallery ??
+                      onTap: widget.onOpenGallery ??
                           () => Navigator.pushNamed(
                                 context,
                                 AppRoutes.gallery,
@@ -168,12 +196,14 @@ class _HeroColouringCard extends StatelessWidget {
 
 class _MindfulMinutesCard extends StatelessWidget {
   const _MindfulMinutesCard({
-    required this.minutesThisWeek,
-    required this.sessionsThisWeek,
+    required this.todayMinutes,
+    required this.allTimeMinutes,
+    required this.sessionsCount,
   });
 
-  final int minutesThisWeek;
-  final int sessionsThisWeek;
+  final int todayMinutes;
+  final int allTimeMinutes;
+  final int sessionsCount;
 
   @override
   Widget build(BuildContext context) {
@@ -204,7 +234,7 @@ class _MindfulMinutesCard extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    '$minutesThisWeek min this week · $sessionsThisWeek sessions',
+                    'Today: $todayMinutes min · All-time: $allTimeMinutes min ($sessionsCount sessions)',
                     style: textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurface.withValues(alpha: 0.7),
                     ),
