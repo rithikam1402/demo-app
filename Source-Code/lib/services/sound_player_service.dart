@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
@@ -5,10 +6,16 @@ class SoundPlayerService extends ChangeNotifier {
   String _currentSoundId = 'silence';
   bool _isPlaying = false;
   String? _statusMessage;
+  double _volume = 0.7;
+  Timer? _sleepTimer;
+  Duration _remainingSleepTime = Duration.zero;
 
   String get currentSoundId => _currentSoundId;
   bool get isPlaying => _isPlaying;
   String? get statusMessage => _statusMessage;
+  double get volume => _volume;
+  Duration get remainingSleepTime => _remainingSleepTime;
+  bool get hasActiveTimer => _sleepTimer != null && _remainingSleepTime > Duration.zero;
 
   static const Map<String, String> _assetPaths = {
     'rain': 'assets/audio/rain.mp3',
@@ -68,6 +75,35 @@ class SoundPlayerService extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setVolume(double value) {
+    _volume = value.clamp(0.0, 1.0);
+    notifyListeners();
+  }
+
+  void startSleepTimer(int minutes) {
+    _sleepTimer?.cancel();
+    _remainingSleepTime = Duration(minutes: minutes);
+    _sleepTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_remainingSleepTime.inSeconds <= 1) {
+        timer.cancel();
+        _sleepTimer = null;
+        _remainingSleepTime = Duration.zero;
+        stop();
+      } else {
+        _remainingSleepTime -= const Duration(seconds: 1);
+        notifyListeners();
+      }
+    });
+    notifyListeners();
+  }
+
+  void cancelSleepTimer() {
+    _sleepTimer?.cancel();
+    _sleepTimer = null;
+    _remainingSleepTime = Duration.zero;
+    notifyListeners();
+  }
+
   Future<void> stop() async {
     _currentSoundId = 'silence';
     _isPlaying = false;
@@ -77,6 +113,7 @@ class SoundPlayerService extends ChangeNotifier {
 
   @override
   void dispose() {
+    _sleepTimer?.cancel();
     _isPlaying = false;
     super.dispose();
   }

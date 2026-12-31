@@ -48,6 +48,12 @@ class _SoundsScreenState extends State<SoundsScreen> {
     }
   }
 
+  String _formatDuration(Duration duration) {
+    final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -72,7 +78,63 @@ class _SoundsScreenState extends State<SoundsScreen> {
                         child: Icon(_currentSound.icon),
                       ),
                       const SizedBox(width: AppSpacing.md),
-                      Expanded(
+                      Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.volume_up_rounded, size: 20),
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(
+                            'Volume (${(_player.volume * 100).round()}%)',
+                            style: textTheme.titleSmall,
+                          ),
+                        ],
+                      ),
+                      Slider(
+                        value: _player.volume,
+                        onChanged: _player.setVolume,
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            _player.hasActiveTimer
+                                ? 'Sleep timer: ${_formatDuration(_player.remainingSleepTime)}'
+                                : 'Sleep timer',
+                            style: textTheme.titleSmall,
+                          ),
+                          if (_player.hasActiveTimer)
+                            TextButton(
+                              onPressed: _player.cancelSleepTimer,
+                              child: const Text('Cancel'),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        children: [5, 10, 15, 30].map((minutes) {
+                          return ChoiceChip(
+                            label: Text('${minutes}m'),
+                            selected: false,
+                            onSelected: (_) => _player.startSleepTimer(minutes),
+                          );
+                        }).toList(),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -110,6 +172,62 @@ class _SoundsScreenState extends State<SoundsScreen> {
                 ),
               ),
             ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.volume_up_rounded, size: 20),
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(
+                            'Volume (${(_player.volume * 100).round()}%)',
+                            style: textTheme.titleSmall,
+                          ),
+                        ],
+                      ),
+                      Slider(
+                        value: _player.volume,
+                        onChanged: _player.setVolume,
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            _player.hasActiveTimer
+                                ? 'Sleep timer: ${_formatDuration(_player.remainingSleepTime)}'
+                                : 'Sleep timer',
+                            style: textTheme.titleSmall,
+                          ),
+                          if (_player.hasActiveTimer)
+                            TextButton(
+                              onPressed: _player.cancelSleepTimer,
+                              child: const Text('Cancel'),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        children: [5, 10, 15, 30].map((minutes) {
+                          return ChoiceChip(
+                            label: Text('${minutes}m'),
+                            selected: false,
+                            onSelected: (_) => _player.startSleepTimer(minutes),
+                          );
+                        }).toList(),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
             Expanded(
               child: ListView.separated(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
