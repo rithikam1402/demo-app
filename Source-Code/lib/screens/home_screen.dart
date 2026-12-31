@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../routes/app_routes.dart';
 import '../services/mindful_session_service.dart';
 import '../theme/app_theme.dart';
+import 'weekly_summary_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.onOpenGallery});
@@ -76,6 +77,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     todayMinutes: _todayMinutes,
                     allTimeMinutes: _allTimeMinutes,
                     sessionsCount: _sessionsCount,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) => const WeeklySummaryScreen(),
+                        ),
+                      );
+                    },
                   ),
                   const SizedBox(height: AppSpacing.md),
                   if (isWide)
@@ -189,6 +198,7 @@ class _HeroColouringCard extends StatelessWidget {
             ),
           ],
         ),
+        ),
       ),
     );
   }
@@ -199,11 +209,13 @@ class _MindfulMinutesCard extends StatelessWidget {
     required this.todayMinutes,
     required this.allTimeMinutes,
     required this.sessionsCount,
+    this.onTap,
   });
 
   final int todayMinutes;
   final int allTimeMinutes;
   final int sessionsCount;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -211,7 +223,10 @@ class _MindfulMinutesCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Card(
-      child: Padding(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Row(
           children: [
@@ -243,6 +258,7 @@ class _MindfulMinutesCard extends StatelessWidget {
               ),
             ),
           ],
+        ),
         ),
       ),
     );
